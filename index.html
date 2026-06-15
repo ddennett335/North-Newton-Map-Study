@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>North Newton Map Study</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #111; color: #eee; }
+        button { padding: 20px 40px; font-size: 1.3em; background: #c00; color: white; border: none; border-radius: 8px; cursor: pointer; margin: 10px; }
+        button:hover { background: #f00; }
+        #address { font-size: 1.8em; margin: 40px; min-height: 80px; font-weight: bold; }
+        #mapbtn { background: #0066cc; }
+        #counter { font-size: 1.1em; margin-top: 20px; color: #aaa; }
+    </style>
+</head>
+<body>
+    <h1>North Newton Drill Tool</h1>
+    <p>Random address for rookies. Hit it hard.</p>
+    <button onclick="getRandomAddress()">Generate Address</button>
+    <button id="mapbtn" onclick="openMap()">Open in Google Maps</button>
+    <div id="address"></div>
+    <div id="counter">Addresses generated: 0</div>
+
+    <script>
+        let addresses = [];
+        let clickCount = parseInt(localStorage.getItem('fdClickCount')) || 0;
+
+        async function loadAddresses() {
+            try {
+                const response = await fetch('addresses.json');
+                addresses = await response.json();
+                updateCounter();
+            } catch (e) {
+                document.getElementById('address').innerHTML = "Error loading addresses. Check file name.";
+            }
+        }
+
+        function getRandomAddress() {
+            if (addresses.length === 0) return;
+            const random = addresses[Math.floor(Math.random() * addresses.length)];
+            document.getElementById('address').innerHTML = random;
+            window.currentAddress = random;
+            
+            clickCount++;
+            localStorage.setItem('fdClickCount', clickCount);
+            updateCounter();
+        }
+
+        function openMap() {
+            if (window.currentAddress) {
+                const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(window.currentAddress + ", Newton, KS");
+                window.open(url, '_blank');
+            }
+        }
+
+        function updateCounter() {
+            document.getElementById('counter').innerHTML = `Addresses generated: ${clickCount}`;
+        }
+
+        loadAddresses();
+    </script>
+</body>
+</html>
